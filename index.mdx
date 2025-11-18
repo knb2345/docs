@@ -1,87 +1,98 @@
-Waves Streaming TTS (WebSocket)
+---
+title: Waves Streaming TTS
+description: Stream text-to-speech audio using Waves WebSocket API.
+---
 
-Use Waves’ Lightning v2 WebSocket API to stream text-to-speech audio in real time. Instead of waiting for a full file, your app receives small audio chunks as soon as they’re generated—perfect for voice agents, live narration, and interactive apps.
+# Waves Streaming TTS
 
-Endpoint
+Use Waves Lightning v2 WebSocket to stream text-to-speech audio in real time. Your app receives audio chunks instantly, enabling low-latency assistants, narration, and interactive applications.
 
-Method: WebSocket (WSS)
-URL:
+## Endpoint
+
+**Method:** WebSocket (WSS)  
+**URL:**
 
 wss://waves-api.smallest.ai/api/v1/lightning-v2/get_speech/stream
 
-Required headers
+shell
+Copy code
 
-Send your Smallest API key as a Bearer token:
+## Required Headers
 
 Authorization: Bearer YOUR_SMALLEST_API_KEY
 
+shell
+Copy code
 
-(Recommended: set SMALLEST_API_KEY as an environment variable and read it in your code.)
+## Sample Request (Node.js)
 
-Sample request (Node.js)
+Install WebSocket client:
+
 npm install ws
+
+yaml
+Copy code
+
+Node.js example:
 
 import WebSocket from "ws";
 
 const ws = new WebSocket(
-  "wss://waves-api.smallest.ai/api/v1/lightning-v2/get_speech/stream",
-  {
-    headers: {
-      Authorization: `Bearer ${process.env.SMALLEST_API_KEY}`,
-    },
-  }
+"wss://waves-api.smallest.ai/api/v1/lightning-v2/get_speech/stream",
+{
+headers: {
+Authorization: Bearer ${process.env.SMALLEST_API_KEY},
+},
+}
 );
 
 ws.on("open", () => {
-  // Send a TTSRequest message
-  ws.send(
-    JSON.stringify({
-      voice_id: "ryan",
-      text: "Hello, this is Waves streaming TTS.",
-      language: "en",
-      sample_rate: 24000,
-      speed: 1.0,
-      consistency: 0.5,
-      enhancement: 1,
-      similarity: 0,
-      max_buffer_flush_ms: 0,
-      continue: false,
-      flush: false
-    })
-  );
+ws.send(
+JSON.stringify({
+voice_id: "ryan",
+text: "Hello, this is Waves streaming TTS.",
+language: "en",
+sample_rate: 24000,
+speed: 1.0,
+consistency: 0.5,
+enhancement: 1,
+similarity: 0,
+max_buffer_flush_ms: 0,
+continue: false,
+flush: false
+})
+);
 });
 
 ws.on("message", (data) => {
-  const msg = JSON.parse(data.toString());
+const msg = JSON.parse(data.toString());
 
-  if (msg.status === "chunk") {
-    // msg.data.audio is a base64-encoded audio chunk (PCM)
-    console.log("Received audio chunk:", msg.data.audio.length, "chars");
-  } else if (msg.status === "complete") {
-    console.log("Stream complete");
-    ws.close();
-  }
-});
-
-ws.on("error", (err) => {
-  console.error("WebSocket error:", err);
-});
-
-Sample response
-
-During synthesis, the server sends multiple messages. Each chunk message looks like:
-
-{
-  "request_id": "047c9091-b770-41d8-b96b-907d1c8406c0",
-  "status": "chunk",
-  "data": {
-    "audio": "<base64_encoded_audio_chunk>"
-  }
+if (msg.status === "chunk" && msg.data?.audio) {
+console.log("Received audio chunk:", msg.data.audio.length);
 }
 
+if (msg.status === "complete") {
+console.log("Stream complete");
+ws.close();
+}
+});
 
-(A final message will use "status": "complete" to signal the end of the stream.)
+shell
+Copy code
 
-Usage tip
+## Sample Response
 
-For low latency, start decoding and playing data.audio chunks as soon as they arrive instead of waiting for the final "complete" message—this makes your TTS feel truly real time.
+{
+"request_id": "047c9091-b770-41d8-b96b-907d1c8406c0",
+"status": "chunk",
+"data": {
+"audio": "BASE64_AUDIO_CHUNK"
+}
+}
+
+pgsql
+Copy code
+
+## Usage Tip
+
+Begin playing each `data.audio` chunk as soon as it arrives rather than waiting for `"complete"` — this provides true low-latency, real-time TTS.
