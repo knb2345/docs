@@ -1,0 +1,19 @@
+---
+title: Streaming Text-to-Speech (WebSocket – Lightning v2)
+description: Stream low-latency speech audio from Waves Lightning v2 over WebSocket.
+---
+
+# Streaming Text-to-Speech (WebSocket – Lightning v2)
+
+Use the **Lightning v2 WebSocket API** to stream speech audio in real time.  
+You open a secure WebSocket connection, send a `TTSRequest` with your text and voice settings, and receive `TTSResponse` messages with small audio chunks you can play immediately — ideal for voicebots, assistants, and interactive apps.
+
+---
+
+## Endpoint
+
+**Protocol:** WebSocket (WSS)  
+**URL:**
+
+```text
+wss://waves-api.smallest.ai/api/v1/lightning-v2/get_speech/stream
