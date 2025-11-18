@@ -9,26 +9,26 @@ Use Waves Lightning v2 WebSocket to stream text-to-speech audio in real time. Yo
 
 ## Endpoint
 
-**Method:** WebSocket (WSS)  
+**Method:** WebSocket (WSS)<br />
 **URL:**
 
-<Code>
+<CodeBlock language="text">
 wss://waves-api.smallest.ai/api/v1/lightning-v2/get_speech/stream
-</Code>
+</CodeBlock>
 
 ## Required Headers
 
-<Code>
+<CodeBlock language="text">
 Authorization: Bearer YOUR_SMALLEST_API_KEY
-</Code>
+</CodeBlock>
 
 ## Sample Request (Node.js)
 
 Install WebSocket client:
 
-<Code>
+<CodeBlock language="bash">
 npm install ws
-</Code>
+</CodeBlock>
 
 Node.js example:
 
@@ -94,4 +94,4 @@ ws.on("message", (data) => {
 
 ## Usage Tip
 
-Begin playing each `data.audio` chunk as soon as it arrives rather than waiting for `"complete"` — this provides low-latency, real-time TTS.
+Begin playing each `data.audio` chunk as soon as it arrives rather than waiting for `"complete"` — this provides real-time, low-latency TTS.
